@@ -9,6 +9,8 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+async-trait.workspace = true
+handlescout-theme.workspace = true
 gtk.workspace = true
 handlescout-application.workspace = true
 handlescout-domain.workspace = true

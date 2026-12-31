@@ -131,3 +131,20 @@ async fn offline_cases_send_nothing() {
     assert_eq!(status(&x, "devsabt_official").await, Ok(Invalid));
     assert!(server.received_requests().await.unwrap().is_empty());
 }
+
+#[tokio::test]
+async fn oversized_and_unreachable_replies_are_errors() {
+    let server =
+        server(ResponseTemplate::new(200).set_body_bytes(vec![b'a'; 2 * 1024 * 1024])).await;
+    let provider = GitHubProvider::new(http(), server.uri(), None);
+    assert_eq!(
+        status(&provider, "devsabt").await,
+        Err(ProviderError::UnexpectedResponse("body too large".into()))
+    );
+    // Nothing listens on port 1.
+    let provider = GitHubProvider::new(http(), "http://127.0.0.1:1", None);
+    assert!(matches!(
+        status(&provider, "devsabt").await,
+        Err(ProviderError::Network(_))
+    ));
+}

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Handlescout
+Comment=Find consistent usernames across platforms
+Exec=handlescout
+Icon=app.handlescout.Handlescout
+Terminal=false
+Categories=Network;Utility;
+Keywords=username;brand;handle;
+StartupWMClass=app.handlescout.Handlescout

@@ -9,6 +9,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+keyring.workspace = true
 csv.workspace = true
 sqlx.workspace = true
 uuid.workspace = true

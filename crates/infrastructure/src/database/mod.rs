@@ -7,7 +7,7 @@ use std::{path::Path, time::Duration};
 
 use async_trait::async_trait;
 use handlescout_domain::{
-    entities::{AvailabilityResult, CheckJob, CheckSession, Progress, SessionState},
+    entities::{AvailabilityResult, CheckJob, CheckSession, Progress, SessionState, Statistics},
     enums::Platform,
     errors::RepositoryError,
     repositories::SessionRepository,
@@ -199,6 +199,36 @@ impl SessionRepository for SqliteRepository {
             .await
             .map_err(storage)?;
         Ok(())
+    }
+
+    async fn statistics(&self) -> Result<Statistics, RepositoryError> {
+        let usernames: i64 =
+            sqlx::query_scalar("SELECT COUNT(DISTINCT lower(username)) FROM results")
+                .fetch_one(&self.pool)
+                .await
+                .map_err(storage)?;
+        let rows: Vec<(String, String, i64)> = sqlx::query_as(
+            "SELECT platform, status, COUNT(*) FROM results GROUP BY platform, status",
+        )
+        .fetch_all(&self.pool)
+        .await
+        .map_err(storage)?;
+        let mut platforms = Platform::ALL.map(|p| (p, Progress::default()));
+        for (platform, status, count) in rows {
+            let platform: Platform = platform.parse().map_err(storage)?;
+            let status = codec::read_status(&status)?;
+            let entry = platforms.iter_mut().find(|(p, _)| *p == platform);
+            if let Some((_, progress)) = entry {
+                for _ in 0..count {
+                    progress.record(status);
+                    progress.total += 1;
+                }
+            }
+        }
+        Ok(Statistics {
+            usernames: usize::try_from(usernames).map_err(storage)?,
+            platforms: platforms.into(),
+        })
     }
 
     async fn set_state(&self, id: SessionId, state: SessionState) -> Result<(), RepositoryError> {

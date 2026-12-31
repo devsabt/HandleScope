@@ -10,9 +10,10 @@ workspace = true
 
 [features]
 default = ["gui"]
-gui = ["dep:handlescout-ui"]
+gui = ["dep:handlescout-ui", "dep:handlescout-theme"]
 
 [dependencies]
+handlescout-theme = { workspace = true, optional = true }
 async-trait.workspace = true
 handlescout-ui = { workspace = true, optional = true }
 handlescout-application.workspace = true
@@ -27,3 +28,6 @@ tracing-subscriber.workspace = true
 [[bin]]
 name = "handlescout"
 path = "src/main.rs"
+
+[dev-dependencies]
+tempfile.workspace = true

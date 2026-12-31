@@ -169,7 +169,7 @@ impl SingleCheck {
         self.set_busy(true);
 
         let (sender, mut events) = mpsc::channel(32);
-        let engine = self.services.engine.clone();
+        let engine = self.services.engine.borrow().clone();
         let repository = self.services.repository.clone();
         let session = CheckSession::new(SessionKind::Single, SystemTime::now());
         let id = session.id();

@@ -6,18 +6,23 @@ use serde::{Deserialize, Serialize};
 pub struct AppConfig {
     /// Platform identifiers selected by default.
     pub default_platforms: Vec<String>,
-    pub theme: ThemeChoice,
+    /// A theme identifier such as "system", "light" or "dark".
+    pub theme: String,
+    pub appearance: AppearanceConfig,
     pub network: NetworkConfig,
     pub logging: LoggingConfig,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
-#[serde(rename_all = "lowercase")]
-pub enum ThemeChoice {
-    Light,
-    Dark,
-    #[default]
-    System,
+/// Raw values; the theme crate validates them when they are used.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct AppearanceConfig {
+    pub font_family: Option<String>,
+    pub font_size: Option<u8>,
+    pub density: Option<String>,
+    pub radius: Option<u8>,
+    /// Colour overrides by role, as `#rrggbb`.
+    pub colors: std::collections::BTreeMap<String, String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -42,7 +47,8 @@ impl Default for AppConfig {
     fn default() -> Self {
         Self {
             default_platforms: Platform::ALL.iter().map(|p| p.id().to_owned()).collect(),
-            theme: ThemeChoice::default(),
+            theme: "system".to_owned(),
+            appearance: AppearanceConfig::default(),
             network: NetworkConfig::default(),
             logging: LoggingConfig::default(),
         }

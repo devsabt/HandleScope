@@ -4,6 +4,7 @@ mod cli;
 #[cfg(feature = "gui")]
 mod gui;
 mod logging;
+mod settings;
 mod wiring;
 
 use std::process::ExitCode;

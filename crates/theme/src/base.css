@@ -1,16 +1,6 @@
-/* Design tokens. Phase 6 generates these from the theme engine. */
-@define-color bg #0f1216;
-@define-color surface #171b21;
-@define-color border #262c35;
-@define-color text #e7eaef;
-@define-color muted #8b94a3;
-@define-color accent #3ecfae;
-@define-color on_accent #06231d;
-@define-color good #5fd68a;
-@define-color bad #f0746e;
-@define-color warn #e8b65a;
-
-window { background: @bg; color: @text; font-family: Inter, Cantarell, "Segoe UI", sans-serif; }
+window { background: @bg; color: @text; font-family: __FONT__; font-size: __SIZE__px; }
+popover > contents { background: @surface; color: @text; }
+entry, spinbutton, passwordentry { color: @text; }
 headerbar.app-header { background: @bg; border-bottom: 1px solid @border; box-shadow: none; min-height: 40px; }
 headerbar.app-header:backdrop { color: @muted; }
 .app-title { font-weight: 600; }
@@ -19,39 +9,39 @@ headerbar.app-header:backdrop { color: @muted; }
 .window-control.close:hover { background: @bad; color: @bg; }
 
 .sidebar { background: @surface; border-right: 1px solid @border; padding: 10px 8px; min-width: 176px; }
-.sidebar row { padding: 8px 10px; border-radius: 7px; color: @muted; }
+.sidebar row { padding: __PADDING__px 10px; border-radius: __RADIUS__px; color: @muted; }
 .sidebar row:hover { color: @text; }
 .sidebar row:selected { background: @border; color: @text; }
 
 .page { padding: 28px 32px; }
-.page-title { font-size: 20px; font-weight: 650; }
+.page-title { font-size: 1.55em; font-weight: 650; }
 .muted { color: @muted; }
-.hint { color: @warn; font-size: 12px; min-height: 16px; }
+.hint { color: @warn; font-size: 0.92em; min-height: 16px; }
 
-entry { background: @surface; border: 1px solid @border; border-radius: 8px; min-height: 36px; }
+entry { background: @surface; border: 1px solid @border; border-radius: __RADIUS__px; min-height: __CONTROL__px; }
 entry:focus-within { border-color: @accent; outline: none; }
-button { border-radius: 7px; background: @surface; border: 1px solid @border; box-shadow: none; }
+button { color: @text; min-height: 24px; border-radius: __RADIUS__px; background: @surface; border: 1px solid @border; box-shadow: none; }
 button:hover { border-color: @muted; }
-button.primary { background: @accent; border-color: @accent; color: @on_accent; font-weight: 600; padding: 0 20px; }
+button.primary { background: @primary; border-color: @primary; color: @on_primary; font-weight: 600; padding: 0 20px; }
 button:disabled { opacity: 0.45; }
 button.window-control { border: none; }
 checkbutton check:checked { background: @accent; color: @on_accent; border-color: @accent; }
 
-.results { background: @surface; border: 1px solid @border; border-radius: 10px; }
-.result-row { padding: 10px 14px; border-bottom: 1px solid @border; }
+.results { background: @surface; border: 1px solid @border; border-radius: __RADIUS__px; }
+.result-row { padding: __PADDING__px 14px; border-bottom: 1px solid @border; }
 .result-row:last-child { border-bottom: none; }
-.pill { border-radius: 999px; padding: 2px 10px; font-size: 12px; border: 1px solid @border; }
+.pill { border-radius: 999px; padding: 2px 10px; font-size: 0.92em; border: 1px solid @border; }
 .pill.neutral { color: @muted; }
 .pill.busy { color: @accent; }
 .pill.available { color: @good; border-color: @good; }
 .pill.taken { color: @bad; border-color: @bad; }
 .pill.unknown, .pill.failed { color: @warn; border-color: @warn; }
-.statusbar { padding: 4px 14px; border-top: 1px solid @border; color: @muted; font-size: 12px; }
+.statusbar { padding: 4px 14px; border-top: 1px solid @border; color: @muted; font-size: 0.92em; }
 
 columnview.results, listview.results { background: @surface; color: @text; }
 listview.results row { padding: 2px 12px; }
 columnview.results > header > button { background: @surface; border-radius: 0; color: @muted; }
-columnview.results > listview > row > cell { padding: 6px 10px; }
+columnview.results > listview > row > cell { padding: __PADDING__px 10px; }
 columnview.results > listview > row:selected { background: @border; }
 columnview label.available { color: @good; }
 columnview label.taken { color: @bad; }
@@ -62,3 +52,7 @@ progressbar progress { background: @accent; }
 dropdown > button { min-height: 28px; }
 columnview.results > listview, scrolledwindow columnview.results { background: @surface; }
 .entry-title { font-weight: 600; }
+.card { background: @surface; border: 1px solid @border; border-radius: __RADIUS__px; padding: 14px 16px; }
+.figure { font-size: 1.85em; font-weight: 650; }
+spinbutton, passwordentry { background: @bg; border: 1px solid @border; border-radius: __RADIUS__px; min-height: 30px; }
+spinbutton button { border: none; background: none; }

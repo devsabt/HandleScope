@@ -1,16 +1,16 @@
-use std::{path::PathBuf, process::ExitCode, sync::Arc};
+use std::{cell::RefCell, path::PathBuf, process::ExitCode, sync::Arc};
 
 use async_trait::async_trait;
-use handlescout_application::{BulkLimits, SessionExporter};
-use handlescout_domain::{enums::Platform, value_objects::SessionId};
+use handlescout_application::{SessionExporter, SettingsService};
+use handlescout_domain::value_objects::SessionId;
 use handlescout_infrastructure::{
-    configuration::{AppConfig, default_database_path},
+    configuration::{ConfigStore, default_config_path, default_database_path},
     database::SqliteRepository,
     export::{ExportFormat, export},
 };
 use tokio::runtime::Runtime;
 
-use crate::wiring;
+use crate::settings::{self, AppSettings};
 
 struct FileExporter(Arc<SqliteRepository>);
 
@@ -28,26 +28,33 @@ impl SessionExporter for FileExporter {
     }
 }
 
-pub fn run(config: &AppConfig, runtime: &Runtime) -> anyhow::Result<ExitCode> {
+pub fn run(
+    config: &handlescout_infrastructure::configuration::AppConfig,
+    runtime: &Runtime,
+) -> anyhow::Result<ExitCode> {
     // Opened before the window exists, so nothing is blocked while it shows.
     let repository = runtime.block_on(SqliteRepository::open(&default_database_path()?))?;
-    let default_platforms = config
-        .default_platforms
-        .iter()
-        .map(|id| id.parse::<Platform>())
-        .collect::<Result<_, _>>()?;
     let repository = Arc::new(repository);
-    let mut bulk_limits = BulkLimits::new();
-    if wiring::x_is_billed() {
-        bulk_limits.insert(Platform::X, config.network.max_x_lookups_per_run);
-    }
+    let service = AppSettings::new(
+        ConfigStore::new(default_config_path()?),
+        config.clone(),
+        settings::vault(),
+    );
+    let (preferences, applied) =
+        runtime.block_on(async { (service.preferences().await, service.apply().await) });
+    let applied = applied.map_err(anyhow::Error::msg)?;
+    let initial_appearance = runtime.block_on(service.appearance());
+    let service = Arc::new(service);
     let code = handlescout_ui::run(handlescout_ui::Services {
-        engine: wiring::engine(config)?,
+        engine: RefCell::new(applied.engine),
         repository: repository.clone(),
-        exporter: Arc::new(FileExporter(repository)),
-        bulk_limits,
         runtime: runtime.handle().clone(),
-        default_platforms,
+        default_platforms: preferences.default_platforms,
+        exporter: Arc::new(FileExporter(repository)),
+        bulk_limits: RefCell::new(applied.bulk_limits),
+        settings: service.clone(),
+        appearance: service,
+        initial_appearance,
     });
     Ok(ExitCode::from(code))
 }

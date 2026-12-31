@@ -166,7 +166,7 @@ impl BulkCheck {
         if list.truncated > 0 {
             summary.push_str(&format!(" · {} over the limit", list.truncated));
         }
-        if let Some(cap) = self.services.bulk_limits.values().next() {
+        if let Some(cap) = self.services.bulk_limits.borrow().values().next() {
             summary.push_str(&format!(
                 "\nX is billed per lookup; each run stops after {cap}."
             ));

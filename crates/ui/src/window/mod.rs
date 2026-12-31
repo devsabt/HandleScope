@@ -7,11 +7,19 @@ use gtk::prelude::*;
 
 use crate::{
     Services,
-    controllers::{ActiveRuns, BulkCheck, History, SessionRun, SingleCheck},
-    views::{BulkCheckerView, SingleCheckerView, about, placeholder},
+    controllers::{
+        ActiveRuns, AppearanceSection, BulkCheck, Dashboard, History, SessionRun, Settings,
+        SingleCheck,
+    },
+    theme_runtime::ThemeRuntime,
+    views::{BulkCheckerView, SingleCheckerView, about},
 };
 
-pub fn build(app: &gtk::Application, services: Rc<Services>) -> gtk::ApplicationWindow {
+pub fn build(
+    app: &gtk::Application,
+    services: Rc<Services>,
+    theme: &Rc<ThemeRuntime>,
+) -> gtk::ApplicationWindow {
     let stack = gtk::Stack::builder()
         .transition_type(gtk::StackTransitionType::Crossfade)
         .hexpand(true)
@@ -33,6 +41,17 @@ pub fn build(app: &gtk::Application, services: Rc<Services>) -> gtk::Application
 
     // The history screen needs the sidebar, which is built after the pages.
     let navigation: Rc<std::cell::OnceCell<gtk::ListBox>> = Rc::default();
+    let settings = Settings::new(Rc::clone(&services), status.clone());
+    let appearance = AppearanceSection::new(Rc::clone(&services), Rc::clone(theme), status.clone());
+    settings.prepend_section(&appearance.root);
+    let dashboard = Dashboard::new(Rc::clone(&services), active.clone(), {
+        let navigation = Rc::clone(&navigation);
+        move |page| {
+            if let Some(list) = navigation.get() {
+                sidebar::select(list, page);
+            }
+        }
+    });
     let history = History::new(services, active, {
         let (results, navigation) = (Rc::clone(&results), Rc::clone(&navigation));
         move |id| {
@@ -49,15 +68,19 @@ pub fn build(app: &gtk::Application, services: Rc<Services>) -> gtk::Application
             "bulk" => stack.add_named(bulk.widget(), Some(page.id)),
             "results" => stack.add_named(&results_page(&results), Some(page.id)),
             "history" => stack.add_named(history.widget(), Some(page.id)),
-            "about" => stack.add_named(&about(), Some(page.id)),
-            _ => stack.add_named(&placeholder(page.title), Some(page.id)),
+            "dashboard" => stack.add_named(dashboard.widget(), Some(page.id)),
+            "settings" => stack.add_named(settings.widget(), Some(page.id)),
+            _ => stack.add_named(&about(), Some(page.id)),
         };
     }
     stack.connect_visible_child_name_notify({
         let (bulk, history) = (Rc::clone(&bulk), Rc::clone(&history));
+        let (dashboard, settings) = (Rc::clone(&dashboard), Rc::clone(&settings));
         move |stack| match stack.visible_child_name().as_deref() {
             Some("bulk") => bulk.reload(),
             Some("history") => history.refresh(),
+            Some("dashboard") => dashboard.refresh(),
+            Some("settings") => settings.refresh(),
             _ => {}
         }
     });
@@ -82,6 +105,8 @@ pub fn build(app: &gtk::Application, services: Rc<Services>) -> gtk::Application
     window.set_titlebar(Some(&header::build(&window)));
     window.set_size_request(760, 500);
     window.connect_close_request(move |_| {
+        // Held here so its buttons keep working.
+        let _ = &appearance;
         single.cancel();
         bulk.cancel();
         results.cancel();

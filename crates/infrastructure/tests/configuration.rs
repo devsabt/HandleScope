@@ -3,7 +3,7 @@
 
 use std::fs;
 
-use handlescout_infrastructure::configuration::{AppConfig, ConfigError, ConfigStore, ThemeChoice};
+use handlescout_infrastructure::configuration::{AppConfig, ConfigError, ConfigStore};
 
 fn store() -> (tempfile::TempDir, ConfigStore) {
     let dir = tempfile::tempdir().unwrap();
@@ -22,7 +22,7 @@ fn saved_settings_round_trip_and_overwrite() {
     let (_dir, store) = store();
     let mut config = AppConfig::default();
     store.save(&config).unwrap();
-    config.theme = ThemeChoice::Dark;
+    config.theme = "dark".to_owned();
     store.save(&config).unwrap();
     assert_eq!(store.load().unwrap(), config);
 }
@@ -33,7 +33,7 @@ fn partial_file_is_completed_with_defaults() {
     store.save(&AppConfig::default()).unwrap();
     fs::write(store.path(), "theme = \"light\"").unwrap();
     let config = store.load().unwrap();
-    assert_eq!(config.theme, ThemeChoice::Light);
+    assert_eq!(config.theme, "light");
     assert_eq!(config.network.max_concurrency, 4);
 }
 

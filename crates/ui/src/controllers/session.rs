@@ -240,9 +240,9 @@ impl SessionRun {
         self.refresh();
 
         let (sender, mut events) = mpsc::channel(64);
-        let engine = self.services.engine.clone();
+        let engine = self.services.engine.borrow().clone();
         let repository = self.services.repository.clone();
-        let limits = self.services.bulk_limits.clone();
+        let limits = self.services.bulk_limits.borrow().clone();
         let task = self.services.runtime.spawn(async move {
             if retry_errors {
                 repository.requeue_errors(id).await?;

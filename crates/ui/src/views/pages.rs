@@ -18,10 +18,6 @@ fn message(title: &str, body: &str) -> gtk::Box {
     page
 }
 
-pub fn placeholder(title: &str) -> gtk::Box {
-    message(title, "This screen is not built yet.")
-}
-
 pub fn about() -> gtk::Box {
     message(
         concat!("Handlescout ", env!("CARGO_PKG_VERSION")),

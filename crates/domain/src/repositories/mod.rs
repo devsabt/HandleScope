@@ -1,7 +1,7 @@
 use async_trait::async_trait;
 
 use crate::{
-    entities::{AvailabilityResult, CheckJob, CheckSession, Progress, SessionState},
+    entities::{AvailabilityResult, CheckJob, CheckSession, Progress, SessionState, Statistics},
     enums::Platform,
     errors::RepositoryError,
     value_objects::SessionId,
@@ -45,6 +45,8 @@ pub trait SessionRepository: Send + Sync {
 
     /// Forgets failed results so their jobs run again.
     async fn requeue_errors(&self, id: SessionId) -> Result<(), RepositoryError>;
+
+    async fn statistics(&self) -> Result<Statistics, RepositoryError>;
 
     async fn set_state(&self, id: SessionId, state: SessionState) -> Result<(), RepositoryError>;
 }

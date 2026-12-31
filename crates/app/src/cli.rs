@@ -2,7 +2,7 @@ use std::{io::BufRead, path::Path, sync::Arc, time::SystemTime};
 
 use anyhow::{Context, bail};
 use handlescout_application::{
-    BulkControl, BulkLimits, CheckerEvent,
+    BulkControl, BulkLimits, CheckerEvent, Credential,
     wordlist::{self, ImportRules},
 };
 use handlescout_domain::{
@@ -18,7 +18,7 @@ use handlescout_infrastructure::{
 };
 use tokio::sync::mpsc;
 
-use crate::wiring;
+use crate::{settings, wiring};
 
 const USAGE: &str = "usage:
   handlescout <username>
@@ -138,8 +138,10 @@ async fn execute(
     repository: Arc<SqliteRepository>,
     id: SessionId,
 ) -> anyhow::Result<()> {
-    let engine = wiring::engine(config)?;
-    let limits = if wiring::x_is_billed() {
+    let vault = settings::vault();
+    let lookup = settings::lookup(&vault).await?;
+    let engine = wiring::engine(config, &lookup)?;
+    let limits = if lookup.contains_key(&Credential::XToken) {
         let cap = config.network.max_x_lookups_per_run;
         println!("X lookups are billed; this run stops after {cap}");
         BulkLimits::from([(Platform::X, cap)])

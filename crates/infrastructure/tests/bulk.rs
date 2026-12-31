@@ -215,3 +215,38 @@ async fn large_lists_survive_reopening_and_export() {
         serde_json::from_str(&std::fs::read_to_string(json).unwrap()).unwrap();
     assert_eq!(parsed.len(), 1202);
 }
+
+#[tokio::test]
+async fn a_session_left_running_by_a_crash_resumes() {
+    let (_dir, repository, id) = setup("a\nb").await;
+    repository
+        .set_state(id, SessionState::Running)
+        .await
+        .unwrap();
+    let progress = run(
+        engine(usize::MAX),
+        repository.clone(),
+        id,
+        BulkLimits::new(),
+    )
+    .await;
+    assert_eq!(progress.remaining(), 0);
+    let state = repository.session(id).await.unwrap().state();
+    assert_eq!(state, SessionState::Completed);
+}
+
+#[tokio::test]
+async fn statistics_count_each_name_once() {
+    let (_dir, repository, id) = setup("Abc\nxyz").await;
+    run(
+        engine(usize::MAX),
+        repository.clone(),
+        id,
+        BulkLimits::new(),
+    )
+    .await;
+    let statistics = repository.statistics().await.unwrap();
+    assert_eq!(statistics.usernames, 2);
+    let total: usize = statistics.platforms.iter().map(|(_, p)| p.total).sum();
+    assert_eq!(total, 4);
+}

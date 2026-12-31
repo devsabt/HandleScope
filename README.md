@@ -1,6 +1,6 @@
 # Handlescout
 
-The window has the single and bulk checkers, history and results.
+Status: Phase 5 in progress. All seven phases are in place. See docs/BUILDING.md to package it.
 Providers are tested against mock servers, not the live services.
 
 ## Build
